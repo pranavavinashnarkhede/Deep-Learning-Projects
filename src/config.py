@@ -15,7 +15,7 @@ PROJECT_NAME = "Surface Crack Detection using CNN"
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Dataset Configuration
-ORIGINAL_DATASET = os.path.join(BASE_DIR, "dataset", "CrackDataset")
+ORIGINAL_DATASET = os.path.join(BASE_DIR, "dataset")
 
 POSITIVE_FOLDER = os.path.join(ORIGINAL_DATASET, "Positive")
 NEGATIVE_FOLDER = os.path.join(ORIGINAL_DATASET, "Negative")
