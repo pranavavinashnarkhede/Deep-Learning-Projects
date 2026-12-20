@@ -1,6 +1,6 @@
 ######################################################################
 # File Name     : data_preprocessing.py
-# Description   : Validate the surface crack dataset
+# Description   : Dataset validation, splitting and preprocessing
 # Author        : Pranav Avinash Narkhede
 ######################################################################
 
@@ -8,13 +8,18 @@ import os
 import random
 import shutil
 
-from config import POSITIVE_FOLDER, NEGATIVE_FOLDER
+from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
 from config import (
     POSITIVE_FOLDER,
     NEGATIVE_FOLDER,
     PROCESSED_DATASET,
-    RANDOM_SEED
+    RANDOM_SEED,
+    IMAGE_SIZE,
+    BATCH_SIZE,
+    TRAIN_DIR,
+    VALIDATION_DIR,
+    TEST_DIR
 )
 
 
@@ -81,8 +86,10 @@ def SplitDataset():
 
     # Check if processed dataset already exists
     if os.path.exists(PROCESSED_DATASET):
+
         print("Processed dataset already exists.")
         print("Remove it manually before performing a new split.")
+
         return False
 
     # Dataset Split Ratios
@@ -177,3 +184,69 @@ def SplitDataset():
     print("-" * 60)
 
     return True
+
+
+######################################################################
+# Function Name : CreateDataGenerators
+# Description   : Create generators for training, validation and testing
+# Input         : None
+# Output        : Training, validation and testing generators
+######################################################################
+
+def CreateDataGenerators():
+
+    print("-" * 60)
+    print("CREATING DATA GENERATORS")
+    print("-" * 60)
+
+    # Training Data Augmentation
+    train_datagen = ImageDataGenerator(
+        rescale=1.0 / 255,
+        rotation_range=20,
+        zoom_range=0.2,
+        width_shift_range=0.1,
+        height_shift_range=0.1,
+        horizontal_flip=True
+    )
+
+    # Validation Data Preprocessing
+    validation_datagen = ImageDataGenerator(
+        rescale=1.0 / 255
+    )
+
+    # Testing Data Preprocessing
+    test_datagen = ImageDataGenerator(
+        rescale=1.0 / 255
+    )
+
+    # Training Generator
+    train_generator = train_datagen.flow_from_directory(
+        TRAIN_DIR,
+        target_size=(IMAGE_SIZE, IMAGE_SIZE),
+        batch_size=BATCH_SIZE,
+        class_mode="binary"
+    )
+
+    # Validation Generator
+    validation_generator = validation_datagen.flow_from_directory(
+        VALIDATION_DIR,
+        target_size=(IMAGE_SIZE, IMAGE_SIZE),
+        batch_size=BATCH_SIZE,
+        class_mode="binary",
+        shuffle=False
+    )
+
+    # Testing Generator
+    test_generator = test_datagen.flow_from_directory(
+        TEST_DIR,
+        target_size=(IMAGE_SIZE, IMAGE_SIZE),
+        batch_size=BATCH_SIZE,
+        class_mode="binary",
+        shuffle=False
+    )
+
+    print("-" * 60)
+    print("Data generators created successfully.")
+    print("-" * 60)
+
+    return train_generator, validation_generator, test_generator
