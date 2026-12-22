@@ -29,7 +29,7 @@ TEST_DIR = os.path.join(PROCESSED_DATASET, "test")
 # Model Configuration
 IMAGE_SIZE = 128
 BATCH_SIZE = 32
-EPOCHS = 15
+EPOCHS = 5
 
 # Reproducibility Configuration
 RANDOM_SEED = 42
